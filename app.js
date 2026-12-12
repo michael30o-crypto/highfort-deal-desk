@@ -17,12 +17,38 @@ function notify(message, error = false) {
   feedback.classList.toggle("error", error);
 }
 
+function validSavedState(data) {
+  if (!data || data.version !== 1 || !Array.isArray(data.contacts) || !Array.isArray(data.deals)) {
+    return false;
+  }
+  const validText = (value, limit) => typeof value === "string" && value.trim().length > 0 && value.length <= limit;
+  const contactIds = new Set();
+  for (const contact of data.contacts) {
+    if (!contact || !validText(contact.id, 100) || contactIds.has(contact.id) ||
+        !validText(contact.name, 100) || !validText(contact.email, 200)) {
+      return false;
+    }
+    contactIds.add(contact.id);
+  }
+  const dealIds = new Set();
+  for (const deal of data.deals) {
+    if (!deal || !validText(deal.id, 100) || dealIds.has(deal.id) ||
+        !contactIds.has(deal.contactId) || !validText(deal.aircraft, 100) ||
+        !Number.isFinite(deal.valueCad) || deal.valueCad < 0 || deal.valueCad > 1000000000 ||
+        !stages.includes(deal.stage)) {
+      return false;
+    }
+    dealIds.add(deal.id);
+  }
+  return true;
+}
+
 try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved !== null) {
     const parsed = JSON.parse(saved);
-    if (parsed.version !== 1 || !Array.isArray(parsed.contacts) || !Array.isArray(parsed.deals)) {
-      throw new Error("Unrecognized saved-data format.");
+    if (!validSavedState(parsed)) {
+      throw new Error("Saved data has invalid records or broken buyer links.");
     }
     state = parsed;
   }
@@ -115,6 +141,10 @@ contactForm.addEventListener("submit", (event) => {
     notify("Enter a buyer name and a valid email address.", true);
     return;
   }
+  if (state.contacts.some((contact) => contact.email.toLowerCase() === email)) {
+    notify("A contact with that email already exists. Choose the saved buyer when creating a deal.", true);
+    return;
+  }
   if (!storageReady) {
     return;
   }
@@ -153,3 +183,11 @@ dealForm.addEventListener("submit", (event) => {
 
 renderContacts();
 renderDeals();
+
+contactForm.addEventListener("invalid", () => {
+  notify("Enter a buyer name and a valid email address.", true);
+}, true);
+
+dealForm.addEventListener("invalid", () => {
+  notify("Choose a saved buyer, enter an aircraft, and enter a CAD value from 0 to 1,000,000,000 with at most two decimals.", true);
+}, true);
