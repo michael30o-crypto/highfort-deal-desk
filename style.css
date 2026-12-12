@@ -10,15 +10,15 @@
 body { margin: 0; }
 .page { width: min(1120px, 94%); margin: 32px auto; }
 header { padding: 24px; color: #fff; background: #17283e; border-top: 5px solid #d6b468; border-radius: 8px; }
-h1 { margin: 4px 0 8px; font-size: 2rem; }
-h2 { margin: 0 0 6px; font-size: 1.3rem; }
+h1 { margin: 0; font-size: 2rem; }
+h2 { margin: 0 0 14px; font-size: 1.3rem; }
 h3 { font-size: 1rem; margin-bottom: 8px; }
 p { margin: 6px 0 16px; }
-.eyebrow { color: #f0d99c; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
 .panel { margin-top: 20px; padding: 24px; border: 1px solid #ced7e1; border-radius: 8px; background: #fff; }
 .fields { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 label { display: block; flex: 1 1 180px; font-size: .9rem; font-weight: bold; }
 input, select, button { font: inherit; }
+input, select { font-weight: normal; }
 input, select { display: block; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #8796a8; border-radius: 4px; background: #fff; color: #17283e; }
 button { padding: 11px 20px; border: 1px solid #17283e; border-radius: 4px; color: #fff; background: #17283e; cursor: pointer; }
 button:hover { background: #2b4564; }
@@ -27,18 +27,38 @@ button:disabled, input:disabled, select:disabled { opacity: .6; cursor: not-allo
 .feedback { margin: 16px 0 0; padding: 0; font-weight: bold; }
 .feedback:not(:empty) { padding: 12px 16px; background: #e6f4ea; border: 1px solid #5b8166; border-radius: 4px; }
 .feedback.error { color: #8c1f1f; background: #fff0ef; border-color: #b94c43; }
-.contact-list { margin: 0; padding-left: 24px; }
+.contact-list { margin: 16px 0 0; padding-left: 24px; }
 .contact-list li { padding: 6px 0; }
 .empty { color: #526174; font-weight: normal; }
-footer { margin-top: 20px; color: #526174; font-size: .85rem; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-caption { text-align: left; font-weight: bold; margin-bottom: 8px; }
 th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #d9e0e8; vertical-align: middle; }
 th { background: #eef2f6; font-size: .85rem; }
 td select { min-width: 130px; margin: 0; }
 .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .count { font-weight: normal; color: #526174; font-size: .9rem; }
+:root { --lead: #2563a8; --lead-bg: #e6effa; --qualified: #b26b00; --qualified-bg: #fdf1dc; --offer: #237a4b; --offer-bg: #e3f4ea; }
+.stage-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; }
+.stage-guide div { padding: 10px 14px; border-left: 5px solid; border-radius: 4px; }
+.stage-guide dt { font-weight: bold; }
+.stage-guide dd { margin: 2px 0 0; font-size: .9rem; }
+.stage-guide .stage-lead { border-color: var(--lead); background: var(--lead-bg); }
+.stage-guide .stage-qualified { border-color: var(--qualified); background: var(--qualified-bg); }
+.stage-guide .stage-offer { border-color: var(--offer); background: var(--offer-bg); }
+.stage-lead dt { color: var(--lead); }
+.stage-qualified dt { color: var(--qualified); }
+.stage-offer dt { color: var(--offer); }
+.progress { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.progress li { padding: 4px 10px; border-radius: 999px; font-size: .8rem; color: #8a97a6; background: #eef1f4; }
+.progress li.done { color: #fff; font-weight: bold; }
+.progress li.stage-lead { background: var(--lead); }
+.progress li.stage-qualified { background: var(--qualified); }
+.progress li.stage-offer { background: var(--offer); }
+td select.stage-select { min-width: 120px; font-weight: bold; border-width: 2px; }
+.stage-select.stage-lead { color: var(--lead); border-color: var(--lead); background: var(--lead-bg); }
+.stage-select.stage-qualified { color: var(--qualified); border-color: var(--qualified); background: var(--qualified-bg); }
+.stage-select.stage-offer { color: var(--offer); border-color: var(--offer); background: var(--offer-bg); }
+.stage-select option { color: #17283e; background: #fff; }
 @media (max-width: 600px) {
   .page { margin-top: 12px; }
   header, .panel { padding: 16px; }

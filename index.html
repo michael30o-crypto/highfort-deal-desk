@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Highfort Deal Desk | CARE10 prototype</title>
+  <title>Highfort Deal Desk</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="page">
     <header>
-      <p class="eyebrow">CARE10 employer-targeted portfolio</p>
       <h1>Highfort Deal Desk</h1>
-      <p>A simple aircraft-sales workspace. Fictional data only; independent student prototype.</p>
     </header>
+
+    <section class="panel" aria-labelledby="stages-title">
+      <h2 id="stages-title">Deal stages</h2>
+      <dl class="stage-guide">
+        <div class="stage-lead"><dt>Lead</dt><dd>Buyer has asked about the aircraft. Budget not confirmed.</dd></div>
+        <div class="stage-qualified"><dt>Qualified</dt><dd>Budget, timeline and fit confirmed.</dd></div>
+        <div class="stage-offer"><dt>Offer</dt><dd>Buyer has made or is preparing a formal offer.</dd></div>
+      </dl>
+    </section>
 
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
 
     <section id="contacts-panel" class="panel" aria-labelledby="contacts-title">
-      <h2 id="contacts-title">1. Buyer contacts</h2>
-      <p>Save a buyer before opening an aircraft deal.</p>
+      <h2 id="contacts-title">Buyers</h2>
       <form id="contact-form">
         <div class="fields">
           <label for="contact-name">Buyer name
@@ -28,49 +34,43 @@
           <label for="contact-email">Email
             <input id="contact-email" name="email" type="email" required maxlength="200" autocomplete="off">
           </label>
-          <button type="submit">Save contact</button>
+          <button type="submit">Save buyer</button>
         </div>
       </form>
-      <h3>Saved contacts</h3>
       <ul id="contact-list" class="contact-list"></ul>
     </section>
 
     <section id="deals-panel" class="panel" aria-labelledby="deals-title">
-      <h2 id="deals-title">2. Create an aircraft deal</h2>
-      <p>Link the opportunity to its buyer. All estimates are in Canadian dollars (CAD).</p>
+      <h2 id="deals-title">New deal</h2>
       <form id="deal-form">
         <div class="fields">
           <label for="deal-contact">Buyer
             <select id="deal-contact" name="contactId" required>
-              <option value="">Choose a saved contact</option>
+              <option value="">Choose a buyer</option>
             </select>
           </label>
           <label for="deal-aircraft">Aircraft
             <input id="deal-aircraft" name="aircraft" required maxlength="100" autocomplete="off">
           </label>
-          <label for="deal-value">Estimated value (CAD)
+          <label for="deal-value">Estimated sale price (CAD)
             <input id="deal-value" name="valueCad" type="number" required min="0" max="1000000000" step="0.01" inputmode="decimal">
           </label>
-          <button type="submit">Create deal</button>
+          <button type="submit">Add deal</button>
         </div>
       </form>
     </section>
 
     <section id="pipeline-panel" class="panel" aria-labelledby="pipeline-title">
-      <h2 id="pipeline-title">3. Aircraft sales pipeline <span id="deal-count" class="count"></span></h2>
-      <p>Update the stage as the conversation moves from Lead to Qualified to Offer.</p>
+      <h2 id="pipeline-title">Pipeline <span id="deal-count" class="count"></span></h2>
       <div class="table-wrap">
         <table>
-          <caption>Saved deals - estimated values in CAD</caption>
           <thead>
-            <tr><th scope="col">Buyer</th><th scope="col">Aircraft</th><th scope="col">Estimated value (CAD)</th><th scope="col">Stage</th></tr>
+            <tr><th scope="col">Buyer</th><th scope="col">Aircraft</th><th scope="col">Est. price (CAD)</th><th scope="col">Progress</th><th scope="col">Stage</th></tr>
           </thead>
           <tbody id="deal-list"></tbody>
         </table>
       </div>
     </section>
-
-    <footer>Stored only in this browser on this device. Use example.test email addresses, not real customer data.</footer>
   </main>
 </body>
 </html>

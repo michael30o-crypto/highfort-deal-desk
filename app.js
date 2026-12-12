@@ -55,7 +55,7 @@ try {
 } catch (error) {
   storageReady = false;
   console.error("Could not load Deal Desk data.", error);
-  notify("Saved data could not be loaded. Nothing was overwritten. Check browser storage before continuing.", true);
+  notify("Saved data could not be loaded. Nothing was overwritten.", true);
 }
 
 function save(nextState) {
@@ -65,7 +65,7 @@ function save(nextState) {
     return true;
   } catch (error) {
     console.error("Could not save Deal Desk data.", error);
-    notify("Could not save. Allow browser storage or free space, then try again. Your form has been kept.", true);
+    notify("Could not save. Check browser storage and try again.", true);
     return false;
   }
 }
@@ -73,16 +73,17 @@ function save(nextState) {
 function renderContacts() {
   const selectedContact = contactSelect.value;
   contactList.replaceChildren();
-  contactSelect.replaceChildren(new Option("Choose a saved contact", ""));
+  contactSelect.replaceChildren(new Option("Choose a buyer", ""));
   if (state.contacts.length === 0) {
     const item = document.createElement("li");
     item.className = "empty";
-    item.textContent = "No contacts yet.";
+    item.textContent = "No buyers yet.";
     contactList.append(item);
   }
   for (const contact of state.contacts) {
     const item = document.createElement("li");
-    item.textContent = `${contact.name} - ${contact.email}`;
+    const dealTotal = state.deals.filter((deal) => deal.contactId === contact.id).length;
+    item.textContent = `${contact.name} - ${contact.email} - ${dealTotal} deal${dealTotal === 1 ? "" : "s"}`;
     contactList.append(item);
     contactSelect.add(new Option(`${contact.name} (${contact.email})`, contact.id));
   }
@@ -101,9 +102,9 @@ function renderDeals() {
   if (state.deals.length === 0) {
     const row = dealList.insertRow();
     const cell = row.insertCell();
-    cell.colSpan = 4;
+    cell.colSpan = 5;
     cell.className = "empty";
-    cell.textContent = "No deals yet. Save a buyer, then create an aircraft deal above.";
+    cell.textContent = "No deals yet.";
   }
   for (const deal of state.deals) {
     const contact = state.contacts.find((item) => item.id === deal.contactId);
@@ -112,8 +113,22 @@ function renderDeals() {
     row.insertCell().textContent = deal.aircraft;
     const valueCell = row.insertCell();
     valueCell.className = "money";
-    valueCell.textContent = `CAD ${currency.format(deal.valueCad)}`;
+    valueCell.textContent = currency.format(deal.valueCad);
+    const reached = stages.indexOf(deal.stage);
+    const progress = document.createElement("ol");
+    progress.className = "progress";
+    progress.setAttribute("aria-label", `Progress: ${stages.slice(0, reached + 1).join(", ")}`);
+    stages.forEach((stage, index) => {
+      const step = document.createElement("li");
+      step.textContent = stage;
+      if (index <= reached) {
+        step.className = `done stage-${stage.toLowerCase()}`;
+      }
+      progress.append(step);
+    });
+    row.insertCell().append(progress);
     const select = document.createElement("select");
+    select.className = `stage-select stage-${deal.stage.toLowerCase()}`;
     select.setAttribute("aria-label", `Stage for ${deal.aircraft}`);
     for (const stage of stages) {
       select.add(new Option(stage, stage));
@@ -138,11 +153,11 @@ contactForm.addEventListener("submit", (event) => {
   const name = contactForm.elements.name.value.trim();
   const email = contactForm.elements.email.value.trim().toLowerCase();
   if (!name || !email || !contactForm.reportValidity()) {
-    notify("Enter a buyer name and a valid email address.", true);
+    notify("Enter a name and a valid email.", true);
     return;
   }
   if (state.contacts.some((contact) => contact.email.toLowerCase() === email)) {
-    notify("A contact with that email already exists. Choose the saved buyer when creating a deal.", true);
+    notify("A buyer with that email already exists.", true);
     return;
   }
   if (!storageReady) {
@@ -154,7 +169,7 @@ contactForm.addEventListener("submit", (event) => {
   }
   contactForm.reset();
   renderContacts();
-  notify(`Contact saved: ${name}.`);
+  notify(`Buyer saved: ${name}.`);
 });
 
 dealForm.addEventListener("submit", (event) => {
@@ -166,7 +181,7 @@ dealForm.addEventListener("submit", (event) => {
   if (!dealForm.reportValidity() || !aircraft || rawValue === "" ||
       !Number.isFinite(valueCad) || valueCad < 0 ||
       !state.contacts.some((contact) => contact.id === contactId)) {
-    notify("Choose a saved buyer, enter an aircraft, and enter a non-negative CAD value.", true);
+    notify("Choose a buyer, enter an aircraft and a price of 0 or more.", true);
     return;
   }
   if (!storageReady) {
@@ -177,17 +192,19 @@ dealForm.addEventListener("submit", (event) => {
     return;
   }
   dealForm.reset();
+  renderContacts();
   renderDeals();
-  notify(`Deal created: ${aircraft}, linked to its buyer.`);
+  const buyer = state.contacts.find((contact) => contact.id === contactId);
+  notify(`Deal added: ${aircraft} for ${buyer.name}.`);
 });
 
 renderContacts();
 renderDeals();
 
 contactForm.addEventListener("invalid", () => {
-  notify("Enter a buyer name and a valid email address.", true);
+  notify("Enter a name and a valid email.", true);
 }, true);
 
 dealForm.addEventListener("invalid", () => {
-  notify("Choose a saved buyer, enter an aircraft, and enter a CAD value from 0 to 1,000,000,000 with at most two decimals.", true);
+  notify("Choose a buyer, enter an aircraft and a price of 0 or more.", true);
 }, true);

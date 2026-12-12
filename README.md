@@ -1,72 +1,40 @@
 # Highfort Deal Desk
 
-A small, independent CARE10 portfolio prototype by Michael Onyejide, Computer
-Programming, targeted at Highfort Jets. It is not an official Highfort product.
+I’m building a larger application for jet brokers. For my CARE10 portfolio at St. Lawrence College, I focused on one part of its CRM for Highfort Jets. Deal Desk gives brokers **better organization and better tracking** by keeping each buyer, aircraft, estimated price, and deal stage together on one page.
 
-## Aircraft-sales challenge
-
-A broker needs to keep the buyer and aircraft opportunity together instead of
-losing the connection across separate notes. This single-page tracker links
-each aircraft deal to a saved buyer and makes its current sales stage visible.
+When a buyer asks about a jet, a broker needs to remember which aircraft they discussed, the estimated price and how far the conversation got.
 
 ## Run it
 
-Open `index.html` in a current desktop browser. There is no installation,
-server, account or build step. Keep the four project files in the same folder.
+Keep the project files in the same folder and open `index.html` in your browser. There’s nothing to install.
 
-## What it does
+## How it works
 
-- Add a fictional buyer name and email.
-- Create an aircraft deal linked to a saved buyer, with an estimated CAD value.
-- Move each deal through Lead, Qualified and Offer using its stage selector.
-- Restore contacts, linked deals, values and stages after a page refresh.
-- Display storage failures instead of claiming an unsaved contact was saved.
+Save a buyer, then select them under **New deal**. Enter the aircraft model and estimated price in Canadian dollars. If you don’t have a price yet, enter `0`. Each deal starts at **Lead**.
 
-Only fictional data belongs here. Data stays in this browser profile on this
-device; the repository contains no contact database.
+| Stage | When to use it |
+| --- | --- |
+| Lead | The buyer has asked about the aircraft. |
+| Qualified | The broker has confirmed the buyer’s budget, timeline and aircraft requirements. |
+| Offer | The buyer is preparing an offer or has already made one. |
 
-## Try the complete workflow
+You can move a deal forward or back if the conversation changes. The colour-coded stage indicator shows where it stands.
 
-1. Save **Alex Morgan**, email **alex.morgan@example.test** (fictional).
-2. Select that buyer, enter **Citation XLS** and estimated value **4500000**.
-3. Create the deal; it starts at **Lead**.
-4. Change its stage to **Qualified**, then **Offer**.
-5. Refresh. The saved buyer, aircraft, **CAD $4,500,000.00** and **Offer** remain.
+## Try it
 
-The stage selector can move in either direction when a conversation changes.
-Values are estimates, not quotes, and must be between CAD 0 and CAD
-1,000,000,000 with at most two decimal places. Required fields, negative values
-and duplicate contact emails are rejected. Zero is allowed for an unpriced lead.
+1. Add **Alex Morgan** as a buyer with the email `alex.morgan@example.test`.
+2. Under **New deal**, select Alex, enter **Citation XLS** and set the estimated price to `4500000`.
+3. Click **Add deal**, then move it from **Lead** to **Qualified** and finally to **Offer**.
+4. Refresh the page. You should still see Alex’s Citation XLS deal at **Offer** with a value of **$4,500,000.00 CAD**.
 
-## Design and limits
+## How it saves data
 
-Plain HTML, CSS and JavaScript keep the app runnable by opening a file. There
-are no dependencies, external fonts, analytics or network requests. Deals store
-a contact ID rather than a copied buyer name, so the relationship is explicit.
-User-entered text is rendered as text, not executable HTML.
+I used plain HTML, CSS and JavaScript so the project can run by opening a single file. Each deal stores the buyer’s contact ID, which keeps the aircraft linked to the right person even if two buyers have the same name.
 
-`localStorage` uses the key `care10.highfort-deal-desk.v1`. Storage for `file:`
-pages varies between browsers; test in the same browser and keep the same file
-location. Moving the folder, using another profile, private browsing or clearing
-browser data may make records unavailable. This is not a shared CRM or backup.
+The app saves records in the browser using `localStorage`. Use sample contacts and open the app from the same folder and browser profile each time. Clearing browser data can erase your records. For a version that several brokers could use together, I’d add sign-in and a shared database.
 
-Invalid saved records, including deals with missing buyer links, are detected
-before rendering. The app shows a warning, disables entry and leaves the stored
-data untouched rather than overwriting it. Storage-write failures keep the form
-and do not claim success.
+## Testing
 
-Outside this prototype: accounts, team sharing, real customer data, document
-handling and automatic pricing. The next improvement would be a shared database
-with broker sign-in. The original charter demo and the larger Altimeter/AETHER
-project are separate and are not included here.
+I checked the buyer-to-offer workflow, refreshed the page to confirm the deal was still there, and tested blank fields, negative prices and duplicate emails.
 
-## Browser checks
-
-The portfolio evidence is kept outside this repository. It covers the complete
-fictional buyer/deal/Offer workflow, refresh persistence, required-field and
-negative-value rejection. Additional checks exercise duplicate emails, safe text
-display, corrupt saved data and blocked storage writes.
-
-During testing, an invalid saved deal with a missing buyer link caused a
-rendering error. Record and relationship validation now catches it before the
-page renders; the regression was retested without overwriting the invalid data.
+One bug showed up when a saved deal pointed to a buyer who no longer existed. The pipeline crashed while trying to display the buyer’s name. The app now checks those links before loading the pipeline. If it finds a broken link, it shows a warning and leaves the saved records untouched.
