@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Highfort Deal Desk | CARE10 prototype</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">CARE10 employer-targeted portfolio</p>
+      <h1>Highfort Deal Desk</h1>
+      <p>A simple aircraft-sales workspace. Fictional data only; independent student prototype.</p>
+    </header>
+
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+    <section id="contacts-panel" class="panel" aria-labelledby="contacts-title">
+      <h2 id="contacts-title">1. Buyer contacts</h2>
+      <p>Save a buyer before opening an aircraft deal.</p>
+      <form id="contact-form">
+        <div class="fields">
+          <label for="contact-name">Buyer name
+            <input id="contact-name" name="name" required maxlength="100" autocomplete="off">
+          </label>
+          <label for="contact-email">Email
+            <input id="contact-email" name="email" type="email" required maxlength="200" autocomplete="off">
+          </label>
+          <button type="submit">Save contact</button>
+        </div>
+      </form>
+      <h3>Saved contacts</h3>
+      <ul id="contact-list" class="contact-list"></ul>
+    </section>
+
+    <footer>Stored only in this browser on this device. Use example.test email addresses, not real customer data.</footer>
+  </main>
+</body>
+</html>
