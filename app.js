@@ -4,6 +4,11 @@ const STORAGE_KEY = "care10.highfort-deal-desk.v1";
 const contactForm = document.querySelector("#contact-form");
 const contactList = document.querySelector("#contact-list");
 const feedback = document.querySelector("#feedback");
+const dealForm = document.querySelector("#deal-form");
+const contactSelect = document.querySelector("#deal-contact");
+const dealList = document.querySelector("#deal-list");
+const stages = ["Lead", "Qualified", "Offer"];
+const currency = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 let state = { version: 1, contacts: [], deals: [] };
 let storageReady = true;
 
@@ -40,7 +45,9 @@ function save(nextState) {
 }
 
 function renderContacts() {
+  const selectedContact = contactSelect.value;
   contactList.replaceChildren();
+  contactSelect.replaceChildren(new Option("Choose a saved contact", ""));
   if (state.contacts.length === 0) {
     const item = document.createElement("li");
     item.className = "empty";
@@ -51,9 +58,52 @@ function renderContacts() {
     const item = document.createElement("li");
     item.textContent = `${contact.name} - ${contact.email}`;
     contactList.append(item);
+    contactSelect.add(new Option(`${contact.name} (${contact.email})`, contact.id));
   }
+  contactSelect.value = selectedContact;
   for (const control of contactForm.elements) {
     control.disabled = !storageReady;
+  }
+  for (const control of dealForm.elements) {
+    control.disabled = !storageReady || state.contacts.length === 0;
+  }
+}
+
+function renderDeals() {
+  dealList.replaceChildren();
+  document.querySelector("#deal-count").textContent = `(${state.deals.length})`;
+  if (state.deals.length === 0) {
+    const row = dealList.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 4;
+    cell.className = "empty";
+    cell.textContent = "No deals yet. Save a buyer, then create an aircraft deal above.";
+  }
+  for (const deal of state.deals) {
+    const contact = state.contacts.find((item) => item.id === deal.contactId);
+    const row = dealList.insertRow();
+    row.insertCell().textContent = contact.name;
+    row.insertCell().textContent = deal.aircraft;
+    const valueCell = row.insertCell();
+    valueCell.className = "money";
+    valueCell.textContent = `CAD ${currency.format(deal.valueCad)}`;
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", `Stage for ${deal.aircraft}`);
+    for (const stage of stages) {
+      select.add(new Option(stage, stage));
+    }
+    select.value = deal.stage;
+    select.addEventListener("change", () => {
+      const nextState = {
+        ...state,
+        deals: state.deals.map((item) => item.id === deal.id ? { ...item, stage: select.value } : item),
+      };
+      if (save(nextState)) {
+        notify(`${deal.aircraft} moved to ${select.value}.`);
+      }
+      renderDeals();
+    });
+    row.insertCell().append(select);
   }
 }
 
@@ -77,4 +127,29 @@ contactForm.addEventListener("submit", (event) => {
   notify(`Contact saved: ${name}.`);
 });
 
+dealForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const contactId = dealForm.elements.contactId.value;
+  const aircraft = dealForm.elements.aircraft.value.trim();
+  const rawValue = dealForm.elements.valueCad.value;
+  const valueCad = Number(rawValue);
+  if (!dealForm.reportValidity() || !aircraft || rawValue === "" ||
+      !Number.isFinite(valueCad) || valueCad < 0 ||
+      !state.contacts.some((contact) => contact.id === contactId)) {
+    notify("Choose a saved buyer, enter an aircraft, and enter a non-negative CAD value.", true);
+    return;
+  }
+  if (!storageReady) {
+    return;
+  }
+  const deal = { id: crypto.randomUUID(), contactId, aircraft, valueCad, stage: "Lead" };
+  if (!save({ ...state, deals: [...state.deals, deal] })) {
+    return;
+  }
+  dealForm.reset();
+  renderDeals();
+  notify(`Deal created: ${aircraft}, linked to its buyer.`);
+});
+
 renderContacts();
+renderDeals();

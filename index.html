@@ -35,6 +35,41 @@
       <ul id="contact-list" class="contact-list"></ul>
     </section>
 
+    <section id="deals-panel" class="panel" aria-labelledby="deals-title">
+      <h2 id="deals-title">2. Create an aircraft deal</h2>
+      <p>Link the opportunity to its buyer. All estimates are in Canadian dollars (CAD).</p>
+      <form id="deal-form">
+        <div class="fields">
+          <label for="deal-contact">Buyer
+            <select id="deal-contact" name="contactId" required>
+              <option value="">Choose a saved contact</option>
+            </select>
+          </label>
+          <label for="deal-aircraft">Aircraft
+            <input id="deal-aircraft" name="aircraft" required maxlength="100" autocomplete="off">
+          </label>
+          <label for="deal-value">Estimated value (CAD)
+            <input id="deal-value" name="valueCad" type="number" required min="0" max="1000000000" step="0.01" inputmode="decimal">
+          </label>
+          <button type="submit">Create deal</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="pipeline-panel" class="panel" aria-labelledby="pipeline-title">
+      <h2 id="pipeline-title">3. Aircraft sales pipeline <span id="deal-count" class="count"></span></h2>
+      <p>Update the stage as the conversation moves from Lead to Qualified to Offer.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Saved deals - estimated values in CAD</caption>
+          <thead>
+            <tr><th scope="col">Buyer</th><th scope="col">Aircraft</th><th scope="col">Estimated value (CAD)</th><th scope="col">Stage</th></tr>
+          </thead>
+          <tbody id="deal-list"></tbody>
+        </table>
+      </div>
+    </section>
+
     <footer>Stored only in this browser on this device. Use example.test email addresses, not real customer data.</footer>
   </main>
 </body>
